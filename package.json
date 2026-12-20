@@ -1,11 +1,14 @@
 {
-	"name": "image-compressor",
-	"license": "MIT",
-	"scripts": {
-		"start": "node server"
-	},
-	"dependencies": {
-		"express": "*",
-		"colors": "*"
-	}
+  "name": "image-compressor",
+  "private": true,
+  "description": "CompressIt — a private, browser-based file compressor for images, PDFs, Office documents, and text files.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "check": "node --check server.js && node --check js/script.js"
+  }
 }

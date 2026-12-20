@@ -7,11 +7,27 @@ const PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.
 pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
 
 const PAGE_LIMIT = 30;
+const MAX_PAGE_DIMENSION = 1800;
 
 function userError(message) {
     const error = new Error(message);
     error.userFacing = true;
     return error;
+}
+
+function normalizeQuality(value) {
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) return 0.78;
+    return Math.min(1, Math.max(0, numeric));
+}
+
+async function destroyQuietly(resource) {
+    if (!resource || typeof resource.destroy !== 'function') return;
+    try {
+        await resource.destroy();
+    } catch {
+        // Cleanup failure must not hide the compression result or the original error.
+    }
 }
 
 function pdfSettings(quality) {
@@ -38,52 +54,78 @@ function canvasToJpeg(canvas, quality) {
 async function compressPdf(file, quality) {
     const settings = pdfSettings(quality);
     const data = new Uint8Array(await file.arrayBuffer());
+    const loadingTask = pdfjs.getDocument({ data, isEvalSupported: false });
     let source;
 
     try {
-        source = await pdfjs.getDocument({ data, isEvalSupported: false }).promise;
+        source = await loadingTask.promise;
     } catch (error) {
+        await destroyQuietly(loadingTask);
         if (error && error.name === 'PasswordException') {
             throw userError('This PDF is password protected. Remove the password, then compress it.');
         }
         throw userError('That PDF could not be read.');
     }
 
-    if (source.numPages > PAGE_LIMIT) {
-        throw userError(`This PDF has ${source.numPages} pages. Split it into ${PAGE_LIMIT} pages or fewer, then compress each part.`);
+    try {
+        if (source.numPages === 0) {
+            throw userError('That PDF has no pages.');
+        }
+        if (source.numPages > PAGE_LIMIT) {
+            throw userError(`This PDF has ${source.numPages} pages. Split it into ${PAGE_LIMIT} pages or fewer, then compress each part.`);
+        }
+
+        const output = await PDFDocument.create();
+
+        for (let index = 1; index <= source.numPages; index += 1) {
+            const page = await source.getPage(index);
+            let canvas;
+
+            try {
+                const base = page.getViewport({ scale: 1 });
+                if (!(base.width > 0) || !(base.height > 0)) {
+                    throw userError('A PDF page could not be compressed.');
+                }
+                const scale = Math.min(
+                    settings.scale,
+                    MAX_PAGE_DIMENSION / base.width,
+                    MAX_PAGE_DIMENSION / base.height
+                );
+
+                const viewport = page.getViewport({ scale });
+                canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.floor(viewport.width));
+                canvas.height = Math.max(1, Math.floor(viewport.height));
+                const context = canvas.getContext('2d', { alpha: false });
+                if (!context) {
+                    throw userError('A PDF page could not be compressed.');
+                }
+
+                await page.render({ canvasContext: context, viewport }).promise;
+
+                const blob = await canvasToJpeg(canvas, settings.jpeg);
+                const bytes = new Uint8Array(await blob.arrayBuffer());
+                const image = await output.embedJpg(bytes);
+                const pdfPage = output.addPage([canvas.width, canvas.height]);
+                pdfPage.drawImage(image, { x: 0, y: 0, width: canvas.width, height: canvas.height });
+            } finally {
+                if (canvas) {
+                    canvas.width = 0;
+                    canvas.height = 0;
+                }
+                page.cleanup();
+            }
+        }
+
+        const saved = await output.save();
+        const name = String(file.name || '').replace(/\.pdf$/i, '') || 'document';
+        return {
+            file: new File([saved], `compressed-${name}.pdf`, { type: 'application/pdf' }),
+            note: 'Pages were rebuilt as images at the quality you chose.'
+        };
+    } finally {
+        await destroyQuietly(source);
     }
-
-    const output = await PDFDocument.create();
-
-    for (let index = 1; index <= source.numPages; index += 1) {
-        const page = await source.getPage(index);
-        const base = page.getViewport({ scale: 1 });
-        let scale = settings.scale;
-        if (base.width * scale > 1800) scale = 1800 / base.width;
-
-        const viewport = page.getViewport({ scale });
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.floor(viewport.width));
-        canvas.height = Math.max(1, Math.floor(viewport.height));
-        const context = canvas.getContext('2d', { alpha: false });
-        await page.render({ canvasContext: context, viewport }).promise;
-
-        const blob = await canvasToJpeg(canvas, settings.jpeg);
-        const bytes = new Uint8Array(await blob.arrayBuffer());
-        const image = await output.embedJpg(bytes);
-        const pdfPage = output.addPage([canvas.width, canvas.height]);
-        pdfPage.drawImage(image, { x: 0, y: 0, width: canvas.width, height: canvas.height });
-        page.cleanup();
-        canvas.width = 0;
-        canvas.height = 0;
-    }
-
-    const saved = await output.save();
-    const name = file.name.replace(/\.pdf$/i, '') || 'document';
-    return {
-        file: new File([saved], `compressed-${name}.pdf`, { type: 'application/pdf' }),
-        note: 'Pages were rebuilt as images at the quality you chose.'
-    };
 }
 
 function compressOffice(file, quality) {
@@ -92,7 +134,7 @@ function compressOffice(file, quality) {
         let entries;
         try {
             entries = unzipSync(input);
-        } catch (error) {
+        } catch {
             throw userError('That document could not be read. Use an XLSX, DOCX, or PPTX file.');
         }
 
@@ -125,11 +167,15 @@ function compressData(file, quality) {
 }
 
 window.fileTools = {
-    compress(file, quality) {
-        const name = file.name.toLowerCase();
-        if (file.type === 'application/pdf' || name.endsWith('.pdf')) return compressPdf(file, quality);
-        if (/\.(xlsx|docx|pptx)$/.test(name)) return compressOffice(file, quality);
-        if (/\.(xls|csv|txt|json|xml|svg|html?|md)$/.test(name)) return compressData(file, quality);
+    async compress(file, quality) {
+        const level = normalizeQuality(quality);
+        const name = String((file && file.name) || '').toLowerCase();
+        const type = String((file && file.type) || '').toLowerCase();
+        if (type === 'application/pdf' || name.endsWith('.pdf')) return compressPdf(file, level);
+        if (/\.(xlsx|docx|pptx)$/.test(name)) return compressOffice(file, level);
+        if (type === 'image/svg+xml' || /\.(xls|csv|txt|json|xml|svg|html?|md)$/.test(name)) {
+            return compressData(file, level);
+        }
         throw userError('Choose an image, PDF, spreadsheet, document, or text file.');
     }
 };

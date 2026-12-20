@@ -13,8 +13,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,560&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="icon" href="/assets/fav.svg">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" href="/assets/fav.svg" type="image/svg+xml">
     <style>
         .error-container {
             text-align: center;
@@ -32,7 +32,7 @@
             line-height: 1;
         }
         
-        .error-message {
+        .error-text {
             font-size: 24px;
             margin: 20px 0 40px;
             color: var(--text-color, #111827);
@@ -42,6 +42,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            gap: 8px;
             padding: 12px 24px;
             background-color: var(--pine, #0f6e56);
             color: white;
@@ -55,6 +56,11 @@
             background-color: var(--pine-deep, #0c5846);
         }
 
+        [data-theme="dark"] .home-button,
+        [data-theme="dark"] .home-button:hover {
+            color: #10211c;
+        }
+
         .error-illustration {
             max-width: 300px;
             margin: 0 auto 30px;
@@ -65,9 +71,10 @@
 <body>
     <header>
         <div class="container header-content">
-            <a href="/" class="logo" aria-label="CompressIt Logo">
+            <a href="/" class="logo">
                 <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true" focusable="false">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                     <polyline points="7 10 12 15 17 10"></polyline>
                     <line x1="12" y1="15" x2="12" y2="3"></line>
@@ -75,10 +82,10 @@
                 CompressIt
             </a>
             <div class="theme-toggle">
-                <button id="themeToggle" aria-label="Toggle dark mode">
+                <button id="themeToggle" type="button" aria-label="Toggle dark mode">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        class="sun-icon">
+                        class="sun-icon" aria-hidden="true" focusable="false">
                         <circle cx="12" cy="12" r="5"></circle>
                         <line x1="12" y1="1" x2="12" y2="3"></line>
                         <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -91,7 +98,7 @@
                     </svg>
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        class="moon-icon">
+                        class="moon-icon" aria-hidden="true" focusable="false">
                         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                     </svg>
                 </button>
@@ -103,7 +110,7 @@
         <div class="container">
             <div class="error-container">
                 <div class="error-illustration">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 500 500" fill="none">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 500 500" fill="none" aria-hidden="true" focusable="false">
                         <path d="M374.483 143.127C354.486 93.1335 307.358 58 251.95 58C183.928 58 128 113.928 128 181.95C128 187.322 128.349 192.613 129.028 197.803C82.4608 211.51 48 254.654 48 306.003C48 367.319 97.6832 417.003 158.999 417.003H365.001C426.317 417.003 476 367.319 476 306.003C476 249.576 432.448 203.214 374.483 143.127Z" fill="#EBEBEB"/>
                         <path d="M242.389 192.553L157.704 176.921C153.976 176.349 150.4 178.751 149.829 182.479L144.197 227.164C143.625 230.892 146.027 234.468 149.756 235.04L234.44 250.672C238.168 251.243 241.744 248.841 242.316 245.113L247.948 200.428C248.519 196.7 246.117 193.124 242.389 192.553Z" stroke="#6366F1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
                         <path d="M304.829 227.164L299.197 182.479C298.625 178.751 295.05 176.349 291.321 176.921L206.637 192.553C202.909 193.124 200.507 196.7 201.078 200.428L206.71 245.113C207.282 248.841 210.857 251.243 214.586 250.672L299.27 235.04C302.998 234.468 305.4 230.892 304.829 227.164Z" stroke="#6366F1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -114,11 +121,11 @@
                     </svg>
                 </div>
                 <h1 class="error-code">404</h1>
-                <p class="error-message">Oops! The page you're looking for doesn't exist.</p>
+                <p class="error-text">Oops! The page you're looking for doesn't exist.</p>
                 <a href="/" class="home-button">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        style="margin-right: 8px;">
+                        aria-hidden="true" focusable="false">
                         <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                         <polyline points="9 22 9 12 15 12 15 22"></polyline>
                     </svg>
@@ -128,8 +135,7 @@
         </div>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.0/dist/browser-image-compression.js"></script>
-    <script src="js/script.js"></script>
+    <script src="/js/script.js"></script>
 </body>
 
 </html> 

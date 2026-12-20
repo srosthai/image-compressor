@@ -30,14 +30,21 @@ PDF pages are rendered as images at the selected quality. Password-protected PDF
 
 ## Run locally
 
-You can serve the project with the included Node server:
+CompressIt has no runtime dependencies. Run the included Node server directly:
 
 ```bash
-npm install
+npm start
+```
+
+Open `http://localhost:1024`. Set `PORT` or `HOST` when needed:
+
+```bash
 PORT=8080 npm start
 ```
 
-Or use Python:
+The Node server binds to `127.0.0.1` by default. Set `HOST=0.0.0.0` to expose it on your local network.
+
+You can also serve the static files with Python:
 
 ```bash
 python3 -m http.server 8080
@@ -45,13 +52,28 @@ python3 -m http.server 8080
 
 Then open `http://localhost:8080`.
 
+## Tests
+
+Run the server tests with Node's built-in test runner:
+
+```bash
+npm test
+```
+
+Check JavaScript syntax:
+
+```bash
+npm run check
+```
+
 ## Project structure
 
 - `index.html` — main page and compressor interface
 - `css/style.css` — page styles and themes
 - `js/script.js` — upload flow, quality control, download handling, and theme behavior
 - `js/formats.js` — PDF, Office, and text compression helpers
-- `server.js` — minimal Express static server
+- `server.js` — zero-dependency static server for local development
+- `test/server.test.js` — server routing, header, and safety tests
 - `assets/` — icons, images, and sample files
 - `legal.html` — legal and privacy information
 

@@ -102,7 +102,7 @@
                     <div class="setting-item">
                         <label for="qualitySlider">Quality</label>
                         <input type="range" id="qualitySlider" min="50" max="100" value="78" class="slider">
-                        <span id="qualityValue">78%</span>
+                        <output id="qualityValue" for="qualitySlider">78%</output>
                     </div>
                 </div>
                 <div class="upload-container" id="uploadContainer">
@@ -117,11 +117,11 @@
                         <line x1="12" y1="3" x2="12" y2="15"></line>
                     </svg>
                     <p class="upload-text">Drop a file on this plate</p>
-                    <div class="supported-formats">Images, PDF, Excel, Word, PowerPoint, CSV, and text · up to 90 MB</div>
-                    <button class="upload-btn" type="button">Select file</button>
-                    <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.bmp,.pdf,.xlsx,.xls,.csv,.docx,.pptx,.txt,.json,.xml,.svg,.html,.md" aria-label="Choose a file">
+                    <div class="supported-formats" id="supportedFormats">Images, PDF, Excel, Word, PowerPoint, CSV, and text · up to 90 MB</div>
+                    <span class="upload-btn" aria-hidden="true">Select file</span>
+                    <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.bmp,.pdf,.xlsx,.xls,.csv,.docx,.pptx,.txt,.json,.xml,.svg,.html,.md" aria-label="Choose a file" aria-describedby="supportedFormats">
                 </div>
-                <p id="errorMessage" class="error-message" hidden></p>
+                <p id="errorMessage" class="error-message" role="alert" hidden></p>
 
                 <div class="loading" id="loadingIndicator" aria-live="polite">
                     <span class="spinner" aria-hidden="true"></span>
@@ -159,7 +159,7 @@
                         <div class="stat-value" id="compressionRate">0%</div>
                         <div class="stat-label">smaller</div>
                     </div>
-                    <p id="resultNote" class="result-note"></p>
+                    <p id="resultNote" class="result-note" aria-live="polite"></p>
 
                     <div class="action-buttons">
                         <a class="download-btn" id="downloadBtn" download="compressed-file">Download file</a>
@@ -191,7 +191,7 @@
     <footer>
         <div class="container footer-content">
             <div class="footer-section">
-                <h3 class="footer-title">CompressIt</h3>
+                <h2 class="footer-title">CompressIt</h2>
                 <p>A browser tool for smaller files.</p>
                 <div class="app-badges">
                     <span class="app-badge">Developed by <strong>Sros Thai</strong></span>
@@ -200,7 +200,7 @@
             </div>
 
             <div class="footer-section">
-                <h3 class="footer-title">Legal</h3>
+                <h2 class="footer-title">Legal</h2>
                 <ul class="footer-links">
                     <li><a href="legal.html#terms">Terms of service</a></li>
                     <li><a href="legal.html#privacy">Privacy policy</a></li>
@@ -210,7 +210,7 @@
             </div>
 
             <div class="footer-section">
-                <h3 class="footer-title">Connect</h3>
+                <h2 class="footer-title">Connect</h2>
                 <div class="social-icons">
                     <a href="https://www.facebook.com/samo.thai.73/" class="social-icon" aria-label="Facebook"
                         target="_blank" rel="noopener noreferrer">
@@ -247,12 +247,12 @@
                 </div>
 
                 <div class="newsletter">
-                    <h4>Stay updated</h4>
+                    <h3>Stay updated</h3>
                     <form class="newsletter-form" aria-label="Newsletter">
-                        <input type="email" placeholder="Email address" required aria-label="Email address">
+                        <input type="email" name="email" autocomplete="email" placeholder="Email address" required aria-label="Email address">
                         <button type="submit">Subscribe</button>
                     </form>
-                    <p class="newsletter-privacy">No spam.</p>
+                    <p class="newsletter-privacy" aria-live="polite">No spam.</p>
                 </div>
             </div>
         </div>

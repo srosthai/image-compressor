@@ -12,22 +12,26 @@ Open an issue first and explain the problem it solves. Keep suggestions focused 
 
 ## Run locally
 
-The app is static HTML, CSS, and JavaScript. You can run it with either of these methods.
-
-With the included Node server:
+The app is static HTML, CSS, and JavaScript. Run it with the included zero-dependency Node server:
 
 ```bash
-npm install
 PORT=8080 npm start
 ```
 
-With Python:
+Or serve the static files with Python:
 
 ```bash
 python3 -m http.server 8080
 ```
 
 Open `http://localhost:8080`.
+
+Run the server tests and syntax checks before opening a pull request:
+
+```bash
+npm test
+npm run check
+```
 
 ## Make a change
 

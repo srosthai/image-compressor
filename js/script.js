@@ -21,27 +21,67 @@ document.addEventListener('DOMContentLoaded', function () {
         document.body.classList.add('touch-device');
     }
 
+    function getStoredTheme() {
+        try {
+            return localStorage.getItem('theme');
+        } catch {
+            // Storage can be blocked; fall back to the default theme.
+            return null;
+        }
+    }
+
+    function storeTheme(theme) {
+        try {
+            localStorage.setItem('theme', theme);
+        } catch {
+            // The theme still applies for this page when storage is unavailable.
+        }
+    }
+
+    function setThemeColor(theme) {
+        const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+        if (metaThemeColor) {
+            metaThemeColor.setAttribute('content', theme === 'dark' ? '#121a17' : '#e7eeea');
+        }
+    }
+
+    function currentTheme() {
+        return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    }
+
+    function applyTheme(theme, persist) {
+        document.documentElement.setAttribute('data-theme', theme);
+        setThemeColor(theme);
+        if (persist) storeTheme(theme);
+    }
+
     // Theme toggle functionality
     if (themeToggle) {
+        let pendingTheme = null;
+        let themeTimer = null;
+        let transitionTimer = null;
+
         themeToggle.addEventListener('click', function () {
-            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
-            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            const newTheme = (pendingTheme || currentTheme()) === 'light' ? 'dark' : 'light';
+            pendingTheme = newTheme;
 
             // Update meta theme-color for browsers that support it
-            const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-            if (metaThemeColor) {
-                metaThemeColor.setAttribute('content', newTheme === 'dark' ? '#121a17' : '#e7eeea');
-            }
+            setThemeColor(newTheme);
 
             // Animate theme transition
             document.body.classList.add('theme-transition');
 
-            // Set theme after a small delay for smooth transition
-            setTimeout(() => {
-                document.documentElement.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
+            clearTimeout(themeTimer);
+            clearTimeout(transitionTimer);
 
-                setTimeout(() => {
+            // Set theme after a small delay for smooth transition
+            themeTimer = setTimeout(() => {
+                themeTimer = null;
+                pendingTheme = null;
+                applyTheme(newTheme, true);
+
+                transitionTimer = setTimeout(() => {
+                    transitionTimer = null;
                     document.body.classList.remove('theme-transition');
                 }, 500);
             }, 50);
@@ -49,33 +89,21 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Check for saved theme preference
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme) {
-        document.documentElement.setAttribute('data-theme', savedTheme);
-        // Also update meta theme-color
-        const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-        if (metaThemeColor) {
-            metaThemeColor.setAttribute('content', savedTheme === 'dark' ? '#121a17' : '#e7eeea');
-        }
+    const savedTheme = getStoredTheme();
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+        applyTheme(savedTheme, false);
     } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
         // If no saved preference, use system preference
-        document.documentElement.setAttribute('data-theme', 'dark');
-        // Also update meta theme-color
-        const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-        if (metaThemeColor) {
-            metaThemeColor.setAttribute('content', '#121a17');
-        }
+        applyTheme('dark', false);
     }
 
     // Add header scroll animation
     if (header) {
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 10) {
-                header.classList.add('scrolled');
-            } else {
-                header.classList.remove('scrolled');
-            }
-        });
+        const syncHeader = () => {
+            header.classList.toggle('scrolled', window.scrollY > 10);
+        };
+        syncHeader();
+        window.addEventListener('scroll', syncHeader, { passive: true });
     }
 
     document.querySelectorAll('.newsletter-form').forEach((form) => {
@@ -92,7 +120,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const qualitySlider = document.getElementById('qualitySlider');
     const qualityValue = document.getElementById('qualityValue');
 
-    if (!uploadContainer || !fileInput || !errorMessage) {
+    if (!uploadContainer || !fileInput || !errorMessage || !loadingIndicator || !resultsContainer
+        || !originalImage || !compressedImage || !originalSize || !compressedSize
+        || !compressionRate || !downloadBtn) {
         return;
     }
 
@@ -100,6 +130,8 @@ document.addEventListener('DOMContentLoaded', function () {
     let currentFile = null;
     let objectUrls = [];
     let runId = 0;
+    let processing = false;
+    let pendingRerun = false;
 
     function formatSize(bytes) {
         if (bytes < 1024) return `${bytes} B`;
@@ -108,11 +140,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function fileKind(file) {
-        const name = file.name.toLowerCase();
-        if (file.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp)$/.test(name)) return 'image';
-        if (file.type === 'application/pdf' || name.endsWith('.pdf')) return 'pdf';
+        const name = String(file.name || '').toLowerCase();
+        const type = String(file.type || '').toLowerCase();
+        if (type === 'application/pdf' || name.endsWith('.pdf')) return 'pdf';
         if (/\.(xlsx|docx|pptx)$/.test(name)) return 'office';
-        if (/\.(xls|csv|txt|json|xml|svg|html?|md)$/.test(name)) return 'data';
+        if (type === 'image/svg+xml' || /\.(xls|csv|txt|json|xml|svg|html?|md)$/.test(name)) return 'data';
+        if (type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp)$/.test(name)) return 'image';
         return '';
     }
 
@@ -123,6 +156,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function setPreview(image, url, showImage, label) {
         const frame = image.closest('.image-preview');
+        if (!frame) return;
         let badge = frame.querySelector('.file-badge');
         if (!badge) {
             badge = document.createElement('p');
@@ -139,6 +173,16 @@ document.addEventListener('DOMContentLoaded', function () {
             badge.hidden = false;
             badge.textContent = label;
         }
+    }
+
+    function clearPreview() {
+        originalImage.hidden = false;
+        compressedImage.hidden = false;
+        originalImage.removeAttribute('src');
+        compressedImage.removeAttribute('src');
+        document.querySelectorAll('.file-badge').forEach((badge) => {
+            badge.hidden = true;
+        });
     }
 
     function syncPresets(value) {
@@ -170,6 +214,12 @@ document.addEventListener('DOMContentLoaded', function () {
         loadingIndicator.classList.remove('active');
         uploadContainer.style.display = 'flex';
         resultsContainer.classList.remove('active');
+        currentFile = null;
+        pendingRerun = false;
+        revokeObjectUrls();
+        clearPreview();
+        downloadBtn.removeAttribute('href');
+        if (resultNote) resultNote.textContent = '';
         resetUploadButton();
         fileInput.value = '';
     }
@@ -201,11 +251,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     uploadContainer.addEventListener('drop', (e) => {
         const dt = e.dataTransfer;
-        const files = dt.files;
-        if (files.length) {
+        const files = dt ? dt.files : null;
+        if (!files || !files.length) return;
+        try {
             fileInput.files = files;
-            validateAndProcessImage(files[0]);
+        } catch {
+            // Some browsers keep input.files read-only; the dropped file is still processed.
         }
+        validateAndProcessImage(files[0]);
     });
 
     // Handle file selection with button animation
@@ -239,17 +292,15 @@ document.addEventListener('DOMContentLoaded', function () {
         resetBtn.addEventListener('click', function () {
             runId += 1;
             currentFile = null;
+            processing = false;
+            pendingRerun = false;
             revokeObjectUrls();
             hideError();
             if (resultNote) resultNote.textContent = '';
-            originalImage.hidden = false;
-            compressedImage.hidden = false;
-            originalImage.removeAttribute('src');
-            compressedImage.removeAttribute('src');
-            document.querySelectorAll('.file-badge').forEach((badge) => {
-                badge.hidden = true;
-            });
+            clearPreview();
             downloadBtn.removeAttribute('href');
+            downloadBtn.setAttribute('download', 'compressed-file');
+            loadingIndicator.classList.remove('active');
             uploadContainer.style.display = 'flex';
             resultsContainer.classList.remove('active');
             fileInput.value = '';
@@ -257,17 +308,27 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function requestRerun() {
+        if (!currentFile) return;
+        if (processing) {
+            pendingRerun = true;
+            return;
+        }
+        if (resultsContainer.classList.contains('active')) {
+            processImage(currentFile);
+        }
+    }
+
     if (qualitySlider && qualityValue) {
+        qualityValue.textContent = `${qualitySlider.value}%`;
+        syncPresets(qualitySlider.value);
+
         qualitySlider.addEventListener('input', () => {
             qualityValue.textContent = `${qualitySlider.value}%`;
             syncPresets(qualitySlider.value);
         });
 
-        qualitySlider.addEventListener('change', () => {
-            if (currentFile && resultsContainer.classList.contains('active')) {
-                processImage(currentFile);
-            }
-        });
+        qualitySlider.addEventListener('change', requestRerun);
     }
 
     document.querySelectorAll('.preset').forEach((button) => {
@@ -276,19 +337,21 @@ document.addEventListener('DOMContentLoaded', function () {
             qualitySlider.value = button.dataset.quality;
             qualityValue.textContent = `${qualitySlider.value}%`;
             syncPresets(qualitySlider.value);
-            if (currentFile && resultsContainer.classList.contains('active')) {
-                processImage(currentFile);
-            }
+            requestRerun();
         });
     });
 
     async function processImage(file) {
         const id = ++runId;
+        processing = true;
+        pendingRerun = false;
         hideError();
         uploadContainer.style.display = 'none';
         resultsContainer.classList.remove('active');
         loadingIndicator.classList.add('active');
         revokeObjectUrls();
+        clearPreview();
+        downloadBtn.removeAttribute('href');
 
         const quality = qualitySlider ? Number(qualitySlider.value) / 100 : 0.78;
         const kind = fileKind(file);
@@ -311,7 +374,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     fileType: outputType
                 });
                 const extension = outputType === 'image/webp' ? 'webp' : 'jpg';
-                const baseName = file.name.replace(/\.[^.]+$/, '');
+                const baseName = file.name.replace(/\.[^.]+$/, '') || 'file';
                 downloadBtn.download = `compressed-${baseName}.${extension}`;
             } else {
                 if (!window.fileTools) {
@@ -362,9 +425,19 @@ document.addEventListener('DOMContentLoaded', function () {
         } catch (error) {
             if (id !== runId) return;
             console.error('Error compressing file:', error);
-            showError(error && error.userFacing
+            const message = error && error.userFacing && error.message
                 ? error.message
-                : 'That file could not be compressed. Try a different one.');
+                : 'That file could not be compressed. Try a different one.';
+            showError(message);
+        } finally {
+            if (id === runId) {
+                processing = false;
+                if (pendingRerun && currentFile) {
+                    const fileToRetry = currentFile;
+                    pendingRerun = false;
+                    processImage(fileToRetry);
+                }
+            }
         }
     }
 
