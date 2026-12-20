@@ -1,0 +1,53 @@
+name: Bug report
+description: Report a problem with file compression
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not attach private files. Use a small test file or describe the file instead.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: "Chrome 130 on Android"
+    validations:
+      required: true
+  - type: dropdown
+    id: file-type
+    attributes:
+      label: File type
+      options:
+        - Image
+        - PDF
+        - Office document
+        - Text or markup
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you do before the problem happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include any error message shown on the page.
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Public test file or description
+      description: Link a public sample or describe the file size and format. Never attach private files.
