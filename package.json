@@ -1,5 +1,6 @@
 {
 	"name": "image-compressor",
+	"license": "MIT",
 	"scripts": {
 		"start": "node server"
 	},
