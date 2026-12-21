@@ -9,6 +9,11 @@ All notable changes to CompressIt are documented here. The project follows [Sema
 - Node regression checks for local page links/assets, metadata, unique ids, sitemap entries, and README images.
 - Browser-level regression coverage for image compression, preset reruns, reset, text/zip handling, invalid file errors, and PDF rebuilding using headless Chrome/Chromium when available.
 
+### Changed
+
+- Replaced the non-functional newsletter signup form in the footer with direct links to the project's GitHub releases, issues, and source code.
+- Removed newsletter references from the privacy policy to match the current site behavior.
+
 ### Security
 
 - Reject Office packages that expand beyond 256 MB or contain more than 10,000 parts before decompression, keeping browser memory bounded against archive bombs.

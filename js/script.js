@@ -106,15 +106,6 @@ document.addEventListener('DOMContentLoaded', function () {
         window.addEventListener('scroll', syncHeader, { passive: true });
     }
 
-    document.querySelectorAll('.newsletter-form').forEach((form) => {
-        form.addEventListener('submit', (event) => {
-            event.preventDefault();
-            const note = form.parentElement.querySelector('.newsletter-privacy');
-            if (note) note.textContent = 'Email signup is not open yet.';
-            form.reset();
-        });
-    });
-
     const errorMessage = document.getElementById('errorMessage');
     const resultNote = document.getElementById('resultNote');
     const qualitySlider = document.getElementById('qualitySlider');

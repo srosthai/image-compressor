@@ -36,8 +36,7 @@
     --input-border: var(--line);
     --feature-card-bg: transparent;
     --feature-icon-bg: transparent;
-    --newsletter-input-bg: var(--paper);
-    --slider-bg: #d5e3dc;
+        --slider-bg: #d5e3dc;
     --toggle-bg: #d7e3dd;
     --toggle-circle: var(--paper);
     --error-color: var(--danger);
@@ -645,47 +644,14 @@ footer {
     color: var(--pine);
 }
 
-.newsletter {
+.project-updates {
     margin-top: 1rem;
 }
 
-.newsletter h3 {
+.project-updates h3 {
     margin: 0 0 0.45rem;
     font-size: 0.95rem;
     font-weight: 600;
-}
-
-.newsletter-form {
-    display: flex;
-    gap: 0.4rem;
-}
-
-.newsletter-form input {
-    flex: 1;
-    min-width: 0;
-    padding: 0.6rem 0.7rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--paper);
-    color: var(--ink);
-}
-
-.newsletter-form button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.6rem 0.85rem;
-    border: 0;
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--mist);
-    cursor: pointer;
-}
-
-.newsletter-privacy {
-    margin: 0.4rem 0 0;
-    color: var(--quiet);
-    font-size: 0.82rem;
 }
 
 .copyright {
@@ -756,10 +722,6 @@ footer {
 
     .upload-container {
         min-height: 260px;
-    }
-
-    .newsletter-form {
-        flex-direction: column;
     }
 
     .stat-value {

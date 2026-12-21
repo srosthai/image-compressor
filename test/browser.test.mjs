@@ -179,6 +179,15 @@ test(
             cdp = await connectChrome(wsUrl);
             const page = await openPage(cdp, baseUrl);
 
+            const footer = await page.evaluate(`({
+                links: [...document.querySelectorAll(".project-updates a")].map((link) => link.href),
+                newsletterForms: document.querySelectorAll(".newsletter-form").length
+            })`);
+            assert.equal(footer.newsletterForms, 0);
+            assert.ok(footer.links.includes('https://github.com/srosthai/image-compressor/releases'));
+            assert.ok(footer.links.includes('https://github.com/srosthai/image-compressor/issues'));
+            assert.ok(footer.links.includes('https://github.com/srosthai/image-compressor'));
+
             await page.setFile(path.join(ROOT, 'assets/og-image.png'));
             await page.waitFor('document.getElementById("resultsContainer").classList.contains("active")');
             const image = await page.evaluate(`({
