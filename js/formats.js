@@ -1,6 +1,7 @@
 import { PDFDocument } from 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js';
 import { zipSync, unzipSync } from 'https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js';
 import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
+import { createOfficeArchiveGuard } from './office-guard.mjs';
 
 const PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
 
@@ -8,8 +9,6 @@ pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
 
 const PAGE_LIMIT = 30;
 const MAX_PAGE_DIMENSION = 1800;
-const MAX_OFFICE_ENTRIES = 10000;
-const MAX_OFFICE_UNCOMPRESSED_BYTES = 256 * 1024 * 1024;
 
 function userError(message) {
     const error = new Error(message);
@@ -134,25 +133,9 @@ function compressOffice(file, quality) {
     return file.arrayBuffer().then((buffer) => {
         const input = new Uint8Array(buffer);
         let entries;
-        let entryCount = 0;
-        let totalUncompressedBytes = 0;
         try {
             entries = unzipSync(input, {
-                filter(entry) {
-                    entryCount += 1;
-                    const originalSize = Number(entry.originalSize);
-                    if (entryCount > MAX_OFFICE_ENTRIES) {
-                        throw userError('This document has too many parts to repack safely.');
-                    }
-                    if (!Number.isSafeInteger(originalSize) || originalSize < 0) {
-                        throw userError('This document could not be repacked safely.');
-                    }
-                    totalUncompressedBytes += originalSize;
-                    if (totalUncompressedBytes > MAX_OFFICE_UNCOMPRESSED_BYTES) {
-                        throw userError('This document expands to more than 256 MB and cannot be repacked safely.');
-                    }
-                    return true;
-                }
+                filter: createOfficeArchiveGuard().filter
             });
         } catch (error) {
             if (error && error.userFacing) {
