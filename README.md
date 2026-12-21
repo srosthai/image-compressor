@@ -58,11 +58,13 @@ Then open `http://localhost:8080`.
 
 ## Tests
 
-Run the server tests with Node's built-in test runner:
+Run the tests with Node's built-in test runner:
 
 ```bash
 npm test
 ```
+
+The browser flow test uses an installed Chrome or Chromium and is skipped when none is available. Set `CHROME_PATH` to point at a browser executable when Chrome is installed in a non-standard location.
 
 Check JavaScript syntax:
 

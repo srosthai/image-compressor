@@ -4,6 +4,11 @@ All notable changes to CompressIt are documented here. The project follows [Sema
 
 ## [Unreleased]
 
+### Added
+
+- Node regression checks for local page links/assets, metadata, unique ids, sitemap entries, and README images.
+- Browser-level regression coverage for image compression, preset reruns, reset, text/zip handling, invalid file errors, and PDF rebuilding using headless Chrome/Chromium when available.
+
 ### Security
 
 - Reject Office packages that expand beyond 256 MB or contain more than 10,000 parts before decompression, keeping browser memory bounded against archive bombs.
