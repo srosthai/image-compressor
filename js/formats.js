@@ -8,6 +8,8 @@ pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
 
 const PAGE_LIMIT = 30;
 const MAX_PAGE_DIMENSION = 1800;
+const MAX_OFFICE_ENTRIES = 10000;
+const MAX_OFFICE_UNCOMPRESSED_BYTES = 256 * 1024 * 1024;
 
 function userError(message) {
     const error = new Error(message);
@@ -132,9 +134,30 @@ function compressOffice(file, quality) {
     return file.arrayBuffer().then((buffer) => {
         const input = new Uint8Array(buffer);
         let entries;
+        let entryCount = 0;
+        let totalUncompressedBytes = 0;
         try {
-            entries = unzipSync(input);
-        } catch {
+            entries = unzipSync(input, {
+                filter(entry) {
+                    entryCount += 1;
+                    const originalSize = Number(entry.originalSize);
+                    if (entryCount > MAX_OFFICE_ENTRIES) {
+                        throw userError('This document has too many parts to repack safely.');
+                    }
+                    if (!Number.isSafeInteger(originalSize) || originalSize < 0) {
+                        throw userError('This document could not be repacked safely.');
+                    }
+                    totalUncompressedBytes += originalSize;
+                    if (totalUncompressedBytes > MAX_OFFICE_UNCOMPRESSED_BYTES) {
+                        throw userError('This document expands to more than 256 MB and cannot be repacked safely.');
+                    }
+                    return true;
+                }
+            });
+        } catch (error) {
+            if (error && error.userFacing) {
+                throw error;
+            }
             throw userError('That document could not be read. Use an XLSX, DOCX, or PPTX file.');
         }
 

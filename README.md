@@ -30,7 +30,7 @@ Files stay in the browser during compression. The app does not upload selected f
 - Office: XLSX, XLS, DOCX, PPTX, CSV
 - Text and markup: TXT, JSON, XML, SVG, HTML, Markdown
 
-PDF pages are rendered as images at the selected quality. Password-protected PDFs are not supported. Older Office and text files are packed into a ZIP archive.
+PDF pages are rendered as images at the selected quality. Password-protected PDFs are not supported. Older Office and text files are packed into a ZIP archive. Office packages that expand beyond 256 MB or contain more than 10,000 parts are rejected to keep browser memory bounded.
 
 ## Run locally
 

@@ -2,6 +2,12 @@
 
 All notable changes to CompressIt are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+
+- Reject Office packages that expand beyond 256 MB or contain more than 10,000 parts before decompression, keeping browser memory bounded against archive bombs.
+
 ## [1.0.0] - 2026-12-21
 
 ### Added
