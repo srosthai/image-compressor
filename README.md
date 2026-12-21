@@ -17,6 +17,8 @@ Live demo: [https://compress.srosthai.me/](https://compress.srosthai.me/)
 - Light and dark theme support.
 - No account required.
 
+![CompressIt before/after preview](assets/screenshot-result.png)
+
 ## Privacy
 
 Files stay in the browser during compression. The app does not upload selected files. Compression libraries and fonts are loaded from public CDNs, so the page needs an internet connection to load those assets.
