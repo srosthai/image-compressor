@@ -4,6 +4,8 @@ CompressIt is a browser-based file compressor for images, PDFs, Office documents
 
 Live demo: [https://compress.srosthai.me/](https://compress.srosthai.me/)
 
+![CompressIt home page](assets/screenshot.png)
+
 ## Features
 
 - Compress images in formats including JPG, PNG, WebP, GIF, and BMP.
@@ -80,6 +82,10 @@ npm run check
 ## Contributing
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request. Keep changes focused and test the affected file types in a browser.
+
+## Releases
+
+See [CHANGELOG.md](CHANGELOG.md) for release notes and changes.
 
 ## License
 

@@ -1,5 +1,6 @@
 {
   "name": "image-compressor",
+  "version": "1.0.0",
   "private": true,
   "description": "CompressIt — a private, browser-based file compressor for images, PDFs, Office documents, and text files.",
   "license": "MIT",
