@@ -4,6 +4,8 @@ CompressIt is a browser-based file compressor for images, PDFs, Office documents
 
 Live demo: [https://compress.srosthai.me/](https://compress.srosthai.me/)
 
+![CompressIt demo: drop an image, compare before and after sizes, adjust quality](assets/demo.gif)
+
 ![CompressIt home page](assets/screenshot.png)
 
 ## Features
@@ -16,8 +18,6 @@ Live demo: [https://compress.srosthai.me/](https://compress.srosthai.me/)
 - Process files up to 90 MB locally in the browser.
 - Light and dark theme support.
 - No account required.
-
-![CompressIt before/after preview](assets/screenshot-result.png)
 
 ## Privacy
 
